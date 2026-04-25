@@ -1,0 +1,74 @@
+services:
+  db_blob:
+    image: mysql:8.0
+    container_name: media_blob_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: blobroot123
+      MYSQL_DATABASE: media_blob_db
+      MYSQL_USER: blobuser
+      MYSQL_PASSWORD: blobpass123
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_blob_data:/var/lib/mysql
+      - ./mysql/blob-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pblobroot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db_links:
+    image: mysql:8.0
+    container_name: media_links_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: linksroot123
+      MYSQL_DATABASE: media_links_db
+      MYSQL_USER: linksuser
+      MYSQL_PASSWORD: linkspass123
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_links_data:/var/lib/mysql
+      - ./mysql/links-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-plinksroot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin_blob:
+    image: phpmyadmin:latest
+    container_name: media_blob_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db_blob
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: blobroot123
+    ports:
+      - "8081:80"
+    depends_on:
+      db_blob:
+        condition: service_healthy
+
+  phpmyadmin_links:
+    image: phpmyadmin:latest
+    container_name: media_links_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db_links
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: linksroot123
+    ports:
+      - "8082:80"
+    depends_on:
+      db_links:
+        condition: service_healthy
+
+volumes:
+  db_blob_data:
+  db_links_data:

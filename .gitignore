@@ -1,0 +1,5 @@
+node-app/node_modules/
+node-app/.env
+*.log
+.DS_Store
+Thumbs.db
